@@ -1,38 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Direct Link Data</title>
+    <meta charset="UTF-8">
+    <title>Direct Link Data - Monitoring</title>
     <style>
-        body { background: #0f172a; color: white; font-family: sans-serif; text-align: center; padding: 50px; }
-        .grid { display: flex; justify-content: center; gap: 20px; margin-top: 30px; }
-        .card { background: #1e293b; padding: 30px; border-radius: 20px; min-width: 150px; border: 1px solid #334155; }
-        h1 { color: #0084ff; }
-        .num { font-size: 40px; font-weight: bold; display: block; margin-top: 10px; }
-        .btn-refresh { margin-top: 30px; padding: 10px 20px; background: #0084ff; color: white; border: none; border-radius: 10px; cursor: pointer; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; padding: 40px; }
+        .header { margin-bottom: 30px; text-align: center; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; max-width: 800px; }
+        .card { background: #1e293b; padding: 30px; border-radius: 20px; text-align: center; border: 1px solid #334155; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .card h3 { font-size: 16px; color: #94a3b8; margin-bottom: 10px; }
+        .count { font-size: 48px; font-weight: bold; color: #0084ff; }
+        .btn-refresh { margin-top: 40px; background: #0084ff; color: white; padding: 12px 30px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
+        .status { margin-top: 15px; font-size: 13px; color: #22c55e; }
     </style>
 </head>
 <body>
-    <h1>Direct Link Data Monitoring</h1>
-    <div class="grid">
-        <div class="card">Total Visit <span id="v" class="num">0</span></div>
-        <div class="card">Button Click <span id="c" class="num">0</span></div>
-        <div class="card">CTR <span id="r" class="num">0%</span></div>
+
+    <div class="header">
+        <h1>Direct Link Data</h1>
+        <div class="status">● Live Updates every 20s</div>
     </div>
-    <button class="btn-refresh" onclick="loadData()">Refresh Data</button>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Total Visit</h3>
+            <div id="v" class="count">0</div>
+        </div>
+        <div class="card">
+            <h3>Button Click</h3>
+            <div id="c" class="count">0</div>
+        </div>
+        <div class="card">
+            <h3>CTR (Rate)</h3>
+            <div id="r" class="count">0%</div>
+        </div>
+    </div>
+
+    <button class="btn-refresh" onclick="loadData()">Refresh Now</button>
 
     <script>
-        const API = 'https://script.google.com/macros/s/AKfycbxrztddsDdFWobUBtsyX64ztlMbW0WR9XIHSzP3Z3jz2H8NjJ1Fe8teVqRfFMbSUfxk/exec';
+        const API = 'https://script.google.com/macros/s/AKfycbxo8ZyK3hi3-dfFaSu-_ZbUDPudyXMWdAN5LCI92to2qTUEjVTp7B4Yshp44sgEXwjm/exec';
+
         async function loadData() {
-            const res = await fetch(API);
-            const data = await res.json();
-            const visits = data.filter(x => x.event === 'Total_Visit').length;
-            const clicks = data.filter(x => x.event === 'Button_Click').length;
-            document.getElementById('v').innerText = visits;
-            document.getElementById('c').innerText = clicks;
-            document.getElementById('r').innerText = visits > 0 ? ((clicks/visits)*100).toFixed(1) + '%' : '0%';
+            try {
+                const response = await fetch(API);
+                const data = await response.json();
+                
+                const visits = data.filter(item => item.event === 'Total_Visit').length;
+                const clicks = data.filter(item => item.event === 'Button_Click').length;
+                const ctr = visits > 0 ? ((clicks / visits) * 100).toFixed(1) + '%' : '0%';
+
+                document.getElementById('v').innerText = visits;
+                document.getElementById('c').innerText = clicks;
+                document.getElementById('r').innerText = ctr;
+            } catch (err) {
+                console.log("Waiting for data...");
+            }
         }
+
         loadData();
-        setInterval(loadData, 15000); // ১৫ সেকেন্ড পর পর অটো আপডেট
+        setInterval(loadData, 20000); // ২০ সেকেন্ড পর পর অটো চেক করবে
     </script>
 </body>
 </html>
